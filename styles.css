@@ -33,3 +33,24 @@ html,body{width:100%;margin:0;padding:0;overflow-x:hidden;background:#601d3d}
 }
 @media(max-width:350px){.cover h1{font-size:59px}.cover .edition{font-size:9px;letter-spacing:.23em}.cover{height:630px}}
 @media(prefers-reduced-motion:reduce){.cover .flower{animation:none}}
+/* Dedicatoria: una transición editorial dentro de la misma invitación. */
+.invitation-note{padding-bottom:24px}
+.memory{position:relative;isolation:isolate;padding:24px 0 52px;display:grid;justify-items:center;gap:28px}
+.memory-figure{position:relative;isolation:isolate;width:min(86%,340px);margin:0 auto 0;transform:rotate(-3deg)}
+.memory-halo{position:absolute;inset:-12% -20%;z-index:-2;background:radial-gradient(ellipse at 20% 60%,#e2a1b9b3,transparent 66%)}
+.memory-frame{position:relative;background:#fff3e9;padding:6px 6px 11px;box-shadow:0 16px 35px #6b22432b,0 1px 2px #9a5a6b55;border:1px solid #d1a06a80}
+.memory-frame img{width:100%;height:auto;aspect-ratio:4/5.25;object-fit:cover;object-position:50% 47%;display:block}
+.memory-rose{position:absolute;pointer-events:none;width:52%;aspect-ratio:1;left:-22%;bottom:-10%;background:url('flor-portada.jpg') center 55% / 140% auto no-repeat;mask-image:radial-gradient(ellipse at 48% 50%,#000 20%,#000d 35%,transparent 71%);-webkit-mask-image:radial-gradient(ellipse at 48% 50%,#000 20%,#000d 35%,transparent 71%);z-index:2;transform:rotate(3deg)}
+.memory-words{position:relative;max-width:430px;margin:5px auto 0;text-align:center}
+.dedication{margin:0;font-size:clamp(20px,5.5vw,29px);line-height:1.37;letter-spacing:-.025em;color:var(--wine);font-weight:400}
+.dedication em{display:block;margin-top:10px;color:var(--raspberry);font-size:1.09em}
+.heart-rule{display:flex;align-items:center;justify-content:center;gap:13px;margin:23px auto 15px;color:#aa7850}
+.heart-rule span{height:1px;width:44px;background:linear-gradient(90deg,transparent,#aa7850)}
+.heart-rule span:last-child{transform:rotate(180deg)}
+.mother-name{font:400 clamp(17px,5vw,24px) var(--serif);letter-spacing:.035em;color:var(--wine);margin:0}
+.music-toggle{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;z-index:20;background:#6a173df0;border:1px solid #f9d6de85;border-radius:100px;color:#fff2eb;padding:9px 13px;min-height:44px;font:12px var(--sans);box-shadow:0 4px 20px #3a0b2744;cursor:pointer;backdrop-filter:blur(10px)}
+.music-toggle svg{width:20px;height:20px}.music-toggle[aria-pressed="true"] .music-note{animation:music-pulse 1.8s ease-in-out infinite}.music-toggle:focus-visible{outline:2px solid #d6ae78;outline-offset:3px}@keyframes music-pulse{50%{transform:rotate(-10deg) scale(.9)}}
+.closing{padding-bottom:88px}
+@media(min-width:760px){.memory{grid-template-columns:1fr 1fr;gap:30px;align-items:center;padding-block:36px 60px}.memory-figure{width:96%}.memory-words{text-align:center}.dedication{font-size:25px}.memory-rose{left:-14%}}
+@media(max-width:350px){.memory{gap:24px}.memory-figure{width:84%}.music-toggle{right:9px;bottom:9px}}
+@media(prefers-reduced-motion:reduce){.music-toggle svg{animation:none!important}}
