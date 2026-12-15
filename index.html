@@ -33,7 +33,7 @@
 </style></head>
 <body>
 <div id="music-dock">
-  <audio id="music" src="musica-64.mp3" preload="none" loop playsinline></audio>
+  <audio id="music" src="musica-64.mp3?v=9" preload="none" loop playsinline></audio>
   <button class="music-toggle" id="music-toggle" type="button" aria-label="Reproducir música" title="Reproducir música" aria-pressed="false">
     <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
     <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
@@ -43,18 +43,55 @@
 <script>
 (()=>{
  const audio=document.getElementById('music'), button=document.getElementById('music-toggle'), feedback=document.getElementById('music-feedback');
- let first=true, requested=false, attempt=0;
- function sync(){button.setAttribute('aria-pressed',String(requested));const label=requested?'Pausar música':'Reproducir música';button.setAttribute('aria-label',label);button.title=label;}
- function stop(){first=false;requested=false;attempt++;audio.pause();feedback.textContent='';sync();}
- function start(){first=false;requested=true;const id=++attempt;feedback.textContent='';sync();
-   if(audio.error){audio.load();}
-   try{Promise.resolve(audio.play()).then(()=>{if(id!==attempt){if(!requested)audio.pause();return;}feedback.textContent='';sync();}).catch(e=>{if(id!==attempt)return;requested=false;sync();if(e.name!=='AbortError')feedback.textContent='No se pudo reproducir. Toca el botón para reintentar.';});}catch(e){requested=false;sync();feedback.textContent='Toca para reintentar.';}
+ let intent='auto', pending=false, generation=0, autoTried=false;
+ function sync(){
+   const active=pending||(!audio.paused&&!audio.ended);
+   button.setAttribute('aria-pressed',String(active));
+   const label=active?'Pausar música':'Reproducir música';
+   button.setAttribute('aria-label',label);button.title=label;
  }
- button.addEventListener('click',()=>{if(requested)stop();else start();});
- document.addEventListener('click',e=>{if(first&&!e.target.closest('#music-dock'))start();});
- audio.addEventListener('playing',()=>{if(!requested){audio.pause();return;}feedback.textContent='';sync();});
- audio.addEventListener('pause',()=>{if(!audio.seeking&&requested&&audio.currentTime>0){requested=false;sync();}});
- audio.addEventListener('error',()=>{if(!requested)return;requested=false;attempt++;sync();feedback.textContent='No se pudo cargar la música. Toca para reintentar.';});
+ function stop(){intent='paused';generation++;pending=false;audio.pause();feedback.textContent='';sync();}
+ function start(userGesture, fallbackGesture=false){
+   if(intent==='paused'&&!userGesture)return;
+   if(userGesture)intent='manual';
+   const token=++generation;pending=true;feedback.textContent='';sync();
+   if(audio.error)audio.load();
+   try{
+     Promise.resolve(audio.play()).then(()=>{
+       if(token!==generation)return;
+       pending=false;feedback.textContent='';sync();
+     }).catch(err=>{
+       if(token!==generation)return;
+       pending=false;sync();
+       if(err.name==='NotAllowedError'){
+         // Autoplay restrictions are normal. Keep the small play control ready.
+         if(!userGesture||fallbackGesture)intent='auto';
+       }else if(err.name!=='AbortError')feedback.textContent='Toca el botón para reintentar la música.';
+     });
+   }catch(err){if(token!==generation)return;pending=false;sync();if(userGesture)feedback.textContent='Toca el botón para reintentar la música.';}
+ }
+ button.addEventListener('click',()=>{if(pending||!audio.paused)stop();else start(true);});
+ function gesture(e){
+   if(intent!=='auto'||!audio.paused&&!pending)return;
+   if(e.target instanceof Element&&e.target.closest('#music-dock'))return;
+   if(e.type==='keydown'&&!['Enter',' ','ArrowDown','PageDown'].includes(e.key))return;
+   // Call play synchronously during a genuine activation, including touch and keyboard.
+   start(true,true);
+ }
+ document.addEventListener('pointerup',gesture,{passive:true});
+ document.addEventListener('touchend',gesture,{passive:true});
+ document.addEventListener('click',gesture,{passive:true});
+ document.addEventListener('keydown',gesture);
+ audio.addEventListener('playing',()=>{if(intent==='paused'){audio.pause();return;}pending=false;feedback.textContent='';sync();});
+ audio.addEventListener('pause',sync);
+ audio.addEventListener('ended',sync);
+ audio.addEventListener('error',()=>{generation++;pending=false;sync();feedback.textContent='Toca el botón para reintentar la música.';});
+ function autoplay(){if(autoTried||intent!=='auto'||pending||!audio.paused)return;autoTried=true;start(false);}
+ // Let the cover render before requesting any audio. No base64 and no blocking fetch.
+ function afterCover(){requestAnimationFrame(()=>requestAnimationFrame(autoplay));}
+ const cover=()=>document.querySelector('.cover .flower');
+ function ready(){const img=cover();if(img&&!img.complete){img.addEventListener('load',afterCover,{once:true});img.addEventListener('error',afterCover,{once:true});}else afterCover();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
  sync();
 })();
 </script>

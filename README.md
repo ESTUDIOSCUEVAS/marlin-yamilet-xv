@@ -1,9 +1,11 @@
 # Marlin Yamilet · Mis XV
 
-Versión ligera. Subir **todos** los archivos de este ZIP a la raíz del repositorio, conservando sus nombres. No basta con sustituir index.html: el archivo musica-64.mp3 es nuevo y necesario.
+Versión ligera con intento de reproducción automática. Subir todos los archivos a la raíz del repositorio; conservar nombres.
 
-El HTML no incluye audio base64. El MP3 local (64 kb/s mono, canción completa) tiene preload=none y comienza con el primer toque o con el botón. La pausa manual no se reactiva al navegar. La fotografía familiar se carga de forma diferida. Se conserva el diseño y los metadatos de publicación.
+- La canción completa (MP3 64 kb/s mono) está separada del HTML, con preload=none. Se intenta reproducir después de cargar y pintar la portada.
+- Si el navegador bloquea el autoplay con sonido, se intenta al primer gesto de usuario aceptado. El botón circular siempre permite reproducir o pausar. La pausa manual no se reactiva con el scroll.
+- La fotografía familiar se carga de forma diferida. Diseño, miniatura y funciones restantes sin cambios.
+- El autoplay con sonido depende del navegador y no se puede garantizar en todos los dispositivos.
 
-URL: https://marlin-yamilet-xv.pages.dev/?v=8
-
-Tras publicar, comprobar que https://marlin-yamilet-xv.pages.dev/musica-64.mp3 sirve el archivo de audio, no una página HTML. Verificar que se tiene autorización para publicar la canción.
+URL de prueba tras publicar: https://marlin-yamilet-xv.pages.dev/?v=9
+Comprobar que /musica-64.mp3?v=9 devuelve audio/mpeg y no HTML. Verificar autorización para publicar la canción.
