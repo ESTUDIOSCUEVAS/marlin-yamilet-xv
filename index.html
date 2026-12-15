@@ -23,12 +23,42 @@
 <meta name="twitter:description" content="26 de diciembre de 2026 · 18:00 horas · Cancha pública de Zolonquiapa">
 <meta name="twitter:image" content="https://marlin-yamilet-xv.pages.dev/miniatura.jpg?v=4">
 <link rel="icon" href="favicon.png" type="image/png">
-<link rel="stylesheet" href="styles.css">
-</head>
+<link rel="stylesheet" href="styles.css?v=5">
+<style>
+#music-dock{position:fixed;z-index:2147483000;right:max(12px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:calc(100vw - 24px)}
+#music-dock .music-toggle{position:static;display:flex;align-items:center;gap:9px;min-height:48px;padding:10px 15px;border-radius:100px;border:1px solid #f5cfdc;color:#fff7f4;background:#6a173d;font:600 13px Arial,sans-serif;box-shadow:0 4px 20px #3a0b2755;cursor:pointer;touch-action:manipulation}
+#music-dock .music-toggle svg{width:22px;height:22px;flex:none}#music-dock .music-toggle:focus-visible{outline:3px solid #d6ae78;outline-offset:3px}
+#music-dock .pause-icon{display:none}#music-dock [aria-pressed=true] .play-icon{display:none}#music-dock [aria-pressed=true] .pause-icon{display:block}
+#music-feedback{margin:0;padding:7px 10px;background:#fff4f0;color:#6a173d;font:12px Arial,sans-serif;border-radius:8px;max-width:235px}#music-feedback:empty{display:none}#music-dock audio{max-width:min(300px,85vw)}
+</style></head>
 <body>
-<audio id="music" preload="none" loop><source src="cancion.mp3" type="audio/mpeg"></audio>
-<button class="music-toggle" id="music-toggle" type="button" aria-label="Reproducir Wrecking Ball de Miley Cyrus" aria-pressed="false" hidden>
-<svg class="music-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg><span id="music-label">Música</span></button>
+<div id="music-dock">
+  <audio id="music" controls preload="metadata" loop playsinline src="cancion.mp3?v=5"></audio>
+  <button class="music-toggle" id="music-toggle" type="button" aria-label="Reproducir música" aria-pressed="false">
+    <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+    <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+    <span id="music-label">Reproducir música</span>
+  </button>
+  <p id="music-feedback" role="status"></p>
+</div>
+<script>
+(function(){
+ const audio=document.getElementById('music'), button=document.getElementById('music-toggle'), label=document.getElementById('music-label'), feedback=document.getElementById('music-feedback');
+ let manual=false, attempted=false;
+ function sync(){const playing=!audio.paused&&!audio.ended;button.setAttribute('aria-pressed',String(playing));button.setAttribute('aria-label',playing?'Pausar música':'Reproducir música');label.textContent=playing?'Pausar música':'Reproducir música';}
+ async function play(showError){try{audio.muted=false;audio.volume=1;if(audio.error)audio.load();await audio.play();feedback.textContent='';}catch(e){if(showError){feedback.textContent=e.name==='NotAllowedError'?'Toca Reproducir música para escucharla.':'No se pudo cargar la canción. Toca para reintentar.';}}finally{sync();}}
+ button.addEventListener('click',function(){manual=true;feedback.textContent='';if(!audio.paused){audio.pause();sync();}else{play(true);}});
+ ['play','playing','pause','ended'].forEach(event=>audio.addEventListener(event,sync));
+ audio.addEventListener('playing',()=>feedback.textContent='');
+ audio.addEventListener('error',()=>{sync();feedback.textContent='No se pudo cargar el audio. Toca para reintentar.';});
+ // The first intentional tap outside interactive controls can enable audio on mobile.
+ document.addEventListener('click',function(e){if(manual||attempted||!audio.paused||e.target.closest('button,a,input,select,textarea,audio,#music-dock'))return;attempted=true;play(false);});
+ audio.controls=false;sync();
+ // Attempt autoplay only where the browser permits it; otherwise keep the play button visible.
+ play(false);
+})();
+</script>
+<noscript><style>#music-toggle{display:none!important}</style></noscript>
 <main class="invitation">
   <header class="cover" aria-label="Marlin Yamilet, mis quince años, 26 de diciembre de 2026">
     <img class="flower" src="flor-portada.jpg" alt="" fetchpriority="high" width="736" height="941">
@@ -82,6 +112,6 @@
     <footer class="closing"><p>¡Me encantará<br>que estés conmigo!</p><span>Marlin Yamilet</span><div class="share-area"><button class="share" id="share" type="button" hidden>Compartir invitación <span aria-hidden="true">↗</span></button><p id="share-status" role="status"></p></div></footer>
   </section>
 </main>
-<script src="script.js" defer></script>
+<script src="script.js?v=5" defer></script>
 </body>
 </html>
